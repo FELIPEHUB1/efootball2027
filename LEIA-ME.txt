@@ -1,2 +1,2 @@
-eFootball Bot v1.0 - base. Suba para o GitHub; o APK sai em Actions > Artifacts.
-Ajustes finos ficam em app/src/main/kotlin/com/efbot/BotService.kt (objeto Cfg).
+Nexilon 1.0 - Termux com nome, ícone e comando buildapk.
+Trocar a imagem: coloque icone.png (512x512) na pasta icone/ e envie ao GitHub.

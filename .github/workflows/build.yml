@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Nexilon
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -7,8 +7,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 8.7 }
-      - run: gradle assembleDebug --no-daemon
+      - name: Baixar a base do Termux
+        run: git clone --depth 1 https://github.com/termux/termux-app.git src
+      - name: Aplicar identidade Nexilon
+        run: |
+          sudo apt-get install -y imagemagick
+          cd src
+          grep -rl 'name="application_name"' app/src/main/res | xargs -r sed -i 's|<string name="application_name">Termux</string>|<string name="application_name">Nexilon</string>|'
+          if [ -f ../icone/icone.png ]; then
+            find app/src/main/res -path '*mipmap*' -name 'ic_launcher*' -delete
+            for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+              n=${d%%:*}; s=${d##*:}; mkdir -p app/src/main/res/mipmap-$n
+              convert ../icone/icone.png -resize ${s}x${s} app/src/main/res/mipmap-$n/ic_launcher.png
+              cp app/src/main/res/mipmap-$n/ic_launcher.png app/src/main/res/mipmap-$n/ic_launcher_round.png
+            done
+          fi
+      - name: Compilar
+        working-directory: src
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
-        with: { name: eFootballBot-1.0, path: app/build/outputs/apk/debug/*.apk }
+        with: { name: Nexilon-1.0, path: src/app/build/outputs/apk/debug/*.apk }
